@@ -1,0 +1,108 @@
+/* The School card on the world map: the main road. It is the first and biggest thing in the bottom row, the islands come after it. */
+.withschool { flex-wrap: nowrap; align-items: flex-end; gap: 11px; }
+.withschool .node { width: clamp(76px, 7.9vw, 108px); flex: none; }
+.withschool #endless { width: clamp(98px, 9.6vw, 128px) !important; }
+.withschool #daily { width: clamp(116px, 11.6vw, 160px) !important; }
+.schoolgo { position: relative; flex: none; display: grid; grid-template-columns: auto auto; gap: 1px 13px; align-items: center; justify-items: start; text-align: left; margin-right: 12px;
+  padding: 13px 20px 10px 14px; border-radius: 28px; border-bottom-width: 10px; min-height: 132px; box-shadow: 0 0 0 6px #fff, 0 14px 26px rgba(28, 35, 64, 0.35); }
+.schoolgo svg { width: clamp(56px, 6.4vw, 78px); height: clamp(56px, 6.4vw, 78px); display: block; }
+.schoolgo .sg-i { grid-row: 1 / 4; }
+.schoolgo b { font: 400 clamp(32px, 3.6vw, 44px)/1 var(--big); }
+.schoolgo .sg-t { font: 400 clamp(16px, 1.7vw, 20px)/1.15 var(--big); white-space: nowrap; }
+.schoolgo .sg-d { display: flex; gap: 6px; margin-top: 5px; }
+.schoolgo .sg-d i { width: 19px; height: 19px; border-radius: 50%; border: 3px solid #1c2340; background: rgba(28, 35, 64, 0.18); }
+.schoolgo .sg-d .ok { background: #2cc36b; }
+.schoolgo .sg-d .on { background: #fff; }
+/* one thing calls at a time: while school waits, the next island holds still */
+.schoolgo.first ~ .node { animation: none; }
+.framed .withschool { padding-right: 58px; }
+@media (orientation: landscape) { .map .top .btn { white-space: nowrap; flex: none; } .map .top .quests { min-width: 0; } }
+@media (max-width: 1100px) { #askprof .long { display: none; } }
+/* a phone on its side */
+@media (max-height: 560px) {
+  .withschool { gap: 7px; }
+  .withschool .node { width: 62px; }
+  .withschool #endless { width: 80px !important; font-size: 17px !important; }
+  .withschool #daily { width: 90px !important; }
+  .schoolgo { gap: 0 9px; padding: 7px 13px 5px 9px; border-radius: 20px; border-bottom-width: 7px; min-height: 84px; box-shadow: 0 0 0 4px #fff, 0 10px 18px rgba(28, 35, 64, 0.35); }
+  .schoolgo svg { width: 46px; height: 46px; }
+  .schoolgo b { font-size: 26px; }
+  .schoolgo .sg-t { font-size: 14px; }
+  .schoolgo .sg-d { gap: 5px; margin-top: 3px; }
+  .schoolgo .sg-d i { width: 13px; height: 13px; border-width: 2px; }
+  .schoolgo.first::after { border-width: 13px; border-top-width: 18px; margin-left: -13px; }
+}
+/* held upright: school gets a row of its own */
+@media (orientation: portrait) {
+  .withschool { flex-wrap: wrap; }
+  .schoolgo { flex: 0 0 min(420px, 88vw); justify-content: center; margin: 0 20px 8px; }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  .withschool { gap: 7px; }
+  .withschool .node { width: 58px; height: 74px; font-size: 26px; }
+  .withschool .node.boss { font-size: 17px; }
+  .withschool .node .st svg { width: 13px; }
+  .schoolgo { min-height: 92px; padding: 7px 14px 5px; }
+  .map .top { flex-wrap: wrap; gap: 7px; }
+  .map .top .btn { white-space: nowrap; font-size: 15px; min-height: 44px; padding: 4px 10px 2px; }
+  .map .top .btn svg { width: 20px; height: 20px; }
+  .map .top .sp { display: none; }
+  .map .top .quests { order: 9; flex: 0 1 230px; }
+  .map .worldname b { font-size: 34px; -webkit-text-stroke-width: 9px; }
+}
+
+/* ---------- small screens: big enough to touch, nothing under anything ---------- */
+.dots button { position: relative; }
+.dots button::after { content: ''; position: absolute; inset: -11px -5px; }
+@media (max-height: 560px) and (orientation: landscape) {
+  #bubble { max-width: min(290px, 34vw); padding: 5px 12px 5px 6px; border-radius: 17px; border-bottom-width: 5px; }
+  #bubble p { font-size: 14px; line-height: 1.2; }
+  #bubble svg { width: 32px; }
+  .map .top .btn, .btn.sm { min-height: 44px; }
+  #bubble { top: calc(122px + var(--st)); }
+  /* the hero room: every colour row gets its name on the left, so all of it fits above the Ready button */
+  .panel.look { width: auto !important; max-width: 66vw; display: grid; grid-template-columns: auto auto; gap: 5px 12px; align-items: center; padding: 10px 16px 12px; }
+  .panel.look > h2, .panel.look > input, .panel.look > .last { grid-column: 1 / -1; }
+  .panel.look > h2 { font-size: 24px !important; margin: 0 !important; line-height: 1; }
+  .panel.look > input { width: 100%; box-sizing: border-box; min-height: 44px; }
+  .panel.look > h3 { margin: 0; font-size: 18px; }
+  .panel.look > .last { position: static; box-shadow: none; clip-path: none; margin: 2px 0 0 !important; padding: 2px 0 0; }
+  .panel.look .row:not(.last) { flex-wrap: nowrap; gap: 8px; }
+  .sw { gap: 6px; flex-wrap: nowrap; }
+  .sw button { width: 44px; height: 44px; border-width: 4px; flex: none; }
+}
+/* ---------- the grown-ups page ---------- */
+.pg .fold { margin: 8px 0; background: #fff; border-radius: 16px; padding: 4px 18px; }
+.pg .fold[open] { padding-bottom: 16px; }
+.pg .fold > summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 12px; font-weight: 800; list-style: none; }
+.pg .fold > summary::-webkit-details-marker { display: none; }
+.pg .fold > summary::before { content: ''; flex: none; width: 10px; height: 10px; border: solid #66708f; border-width: 0 4px 4px 0; border-radius: 2px; transform: rotate(-45deg); transition: transform 0.2s; }
+.pg .fold[open] > summary::before { transform: rotate(45deg) translate(-3px, -3px); }
+.pg .sr .stats { justify-content: flex-start; }
+.pg .doors { margin: 6px 0 4px; }
+.pg .doors button { min-height: 54px; padding: 8px 20px; }
+.pg .doors .big { background: #22a75a; color: #fff; font: 22px/1 var(--big); padding: 8px 28px 6px; }
+.pg #schoolpart { margin-bottom: 44px; }
+.pg #schoolpart .opt button { padding-left: 14px; padding-right: 14px; }
+/* ---------- an upright phone: turn me sideways (js/turn.js) ---------- */
+#turnme { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 20px 30px; text-align: center; color: #fff;
+  background: repeating-conic-gradient(from 0deg at 50% 42%, #2f9bff 0 11.25deg, #4cabff 0 22.5deg); }
+#turnme .tpic { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+#turnme .tblip { width: min(44vw, 200px); }
+#turnme .tblip svg { display: block; width: 100%; height: auto; overflow: visible; }
+#turnme .tphone { width: min(44vw, 200px); overflow: visible; }
+#turnme .tphone g { transform-box: view-box; transform-origin: 0 0; animation: turnme 2.8s cubic-bezier(0.6, 0, 0.3, 1.25) infinite; }
+@keyframes turnme { 0%, 18% { transform: rotate(0); } 48%, 86% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+#turnme h1 { margin: 6px 0 0; font: 400 clamp(38px, 12vw, 58px)/1 var(--big); color: #fff; -webkit-text-stroke: 11px var(--ink); paint-order: stroke fill; text-wrap: balance; }
+#turnme p { margin: 0; font: 800 19px/1.3 'Nunito', sans-serif; text-wrap: balance; }
+#turnme button { margin-top: 22px; min-height: 48px; padding: 8px 18px; border: 0; background: none; color: #fff; font: 800 16px/1.2 'Nunito', sans-serif; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { #turnme .tphone g { animation: none; transform: rotate(-90deg); } }
+
+/* one family code for all devices */
+.panel.share { width: min(600px, 100%); text-align: center; }
+.panel.share p { margin: 8px 0 14px; }
+.panel.share ol { text-align: left; margin: 0 auto 10px; padding-left: 24px; max-width: 460px; font-weight: 700; line-height: 1.5; }
+.panel.share .nm { width: 100%; box-sizing: border-box; min-height: 52px; font-size: 24px; text-align: center; }
+.panel.share #smsg { min-height: 1.4em; margin: 12px 0 0; font-weight: 800; }
+.fcode { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 12px; }
+.fcode span { background: #fff; border: 3px solid #1c2340; border-radius: 12px; padding: 6px 12px 3px; font: 26px/1.1 var(--big); user-select: all; -webkit-user-select: all; }

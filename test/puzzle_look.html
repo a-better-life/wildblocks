@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>puzzles</title>
+    <link rel="stylesheet" href="../css/game.css" />
+    <link rel="stylesheet" href="../css/school.css" />
+    <style>
+      html,
+      body {
+        height: auto;
+        overflow: visible;
+      }
+      body {
+        background: #fffaf0;
+        touch-action: auto;
+      }
+      .g {
+        display: grid;
+        gap: 10px;
+        padding: 10px;
+        grid-template-columns: repeat(var(--n, 3), 1fr);
+      }
+      .c {
+        height: var(--h, 330px);
+        background: #fffaf0;
+        border: 2px solid #e4dac2;
+        border-radius: 14px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+      }
+      .c > div {
+        flex: 1;
+        min-height: 0;
+      }
+      .c p {
+        margin: 0 0 4px;
+        font: 15px/1.25 system-ui;
+        color: #1c2340;
+      }
+      .c small {
+        font: 12px monospace;
+        color: #777;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="g"></div>
+    <script type="module">
+      // Pictures of puzzle boards or whole puzzles. ?specs=[...]  ?k=cells,walk  ?list=[["num_tower",{}]]&seed=3&steps=1  ?week=2-13
+      import { board, kinds } from '../js/school/boards.js';
+      import * as P from '../js/school/puzzles.js';
+      import { rng } from '../js/math.js';
+      const q = new URLSearchParams(location.search),
+        g = document.querySelector('.g');
+      g.style.setProperty('--n', q.get('n') || 3);
+      g.style.setProperty('--h', (q.get('h') || 330) + 'px');
+      await document.fonts.load("40px 'Lilita One'");
+      const add = (b, html = '') => {
+        const c = document.createElement('div');
+        c.className = 'c';
+        c.innerHTML = html;
+        const d = document.createElement('div');
+        c.append(d);
+        g.append(c);
+        if (b) board(d, b, { still: true });
+      };
+      if (q.get('list') || q.get('week')) {
+        const list = q.get('week')
+          ? q
+              .get('week')
+              .split(',')
+              .map((w) => [...P.puzzleFor(w), w])
+          : JSON.parse(q.get('list'));
+        list.forEach(([n, a, w], i) => {
+          const p = P.make(n, a || {}, rng(+(q.get('seed') || 1) * 101 + i * 13));
+          add(p.b, `<p><small>${w || ''} ${n} ${JSON.stringify(a || {})}</small><br>${p.say}<br><b>${p.ask}</b> <small>${p.mode}</small></p>`);
+          if (q.get('steps')) p.steps.forEach((s) => add(s.b, `<p>${s.say}</p>`));
+        });
+      } else
+        (q.get('specs')
+          ? JSON.parse(q.get('specs'))
+          : q
+              .get('k')
+              .split(',')
+              .flatMap((k) => [kinds[k].ex, ...(kinds[k].exs || []), kinds[k].exh].filter(Boolean))
+        ).forEach((s) => add(s, `<small>${s.k}${s.hands ? ' hands' : ''}</small>`));
+      window.done = true;
+    </script>
+  </body>
+</html>

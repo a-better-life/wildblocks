@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style></head><body><script type=module>
+// kit.html: looks at kit files. ?f=w1 all pieces on a grid, &p=tree1,rock1 only some, &a=30 camera turn, &e=22 camera height, &far=1 light versions, &m=scene a small meadow
+import * as T from '../vendor/three.module.min.js'; import { loadKit, kit } from '../js/kit.js';
+const q = new URLSearchParams(location.search), F = (q.get('f') || 'w1').split(','), num = (k, d) => q.has(k) ? +q.get(k) : d;
+const LOOK = { w1: ['#4f8a2c', '#8ec8f2', '#fff0d0', 3.4], w2: ['#ecd5a0', '#8fd8f2', '#fff2d8', 3.5], w3: ['#2c5a4c', '#3a2a70', '#a9b8ff', 1.6], w4: ['#eef4fc', '#a9b6ec', '#ffe4d0', 2.8],
+  w5: ['#4d3f45', '#a5532f', '#ffc99a', 2.4], w6: ['#5a50a8', '#2a1a60', '#ffe0ff', 2.2] };
+const L = LOOK[q.get('l') || F[0]] || LOOK.w1;
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = num('x', 1); document.body.append(r.domElement);
+const s = new T.Scene(), sky = new T.Color(L[1]); s.background = sky; if (q.get('m') === 'scene') s.fog = new T.Fog(sky, 18, 60);
+s.add(new T.HemisphereLight(new T.Color(L[1]).lerp(new T.Color('#fff'), 0.4), new T.Color(L[0]), num('h', 1.0)));
+const sun = new T.DirectionalLight(L[2], num('s', L[3])); s.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+const env = new T.Scene(); env.add(new T.Mesh(new T.SphereGeometry(10, 16, 12), new T.ShaderMaterial({ side: T.BackSide, 
+  vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 d; void main(){ float y = normalize(d).y; gl_FragColor = vec4(mix(vec3(0.5, 0.48, 0.42), vec3(0.8, 0.95, 1.2), smoothstep(-0.3, 0.6, y)), 1.0); }' })));
+  s.environment = new T.PMREMGenerator(r).fromScene(env, 0.04).texture;
+const ground = new T.Mesh(new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: L[0], roughness: 1 })); ground.receiveShadow = true; if (!q.has('nog')) s.add(ground);
+const man = () => { const m = new T.Mesh(new T.CapsuleGeometry(0.35, 0.9, 6, 14).translate(0, 0.8, 0), new T.MeshStandardMaterial({ color: '#ff5a3c', roughness: 0.6 })); m.castShadow = true; return m; };
+for (const f of F) if (!await loadKit(f)) console.error('no kit ' + f);
+const far = !!q.get('far'), only = q.get('p')?.split(','), box = new T.Box3(), names = (only || F.flatMap(f => kit.names(f)));
+if (q.get('m') === 'scene') { const rnd = ((x) => () => (x = (x * 16807) % 2147483647) / 2147483647)(num('seed', 7)), put = {};
+  const add = (n, x, z, k = 1) => (put[n] ||= []).push({ x, z, r: rnd() * 6.28, s: k * (0.85 + rnd() * 0.35) });
+  const [big, mid, low] = (q.get('set') || 'tree1,tree2,tree3|bush1,bush2,rock1,rock2,rock3,stump,log|daisy,poppy,bluebell,fern,clover,tuft,tuft,tuft,mushrooms,rock4').split('|').map(v => v.split(','));
+  for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, d = 8 + rnd() * 9; const x = Math.cos(a) * d, z = Math.sin(a) * d - 4; if (z < 5) add(big[i % big.length], x, z); }
+  for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, d = 5.5 + rnd() * 9; add(mid[i % mid.length], Math.cos(a) * d, Math.sin(a) * d - 3); }
+  for (let i = 0; i < 320; i++) { const a = rnd() * 6.28, d = 2.4 + rnd() * 11; add(low[i % low.length], Math.cos(a) * d, Math.sin(a) * d - 2, 0.9); }
+  for (const n in put) { const m = kit.instances(n, put[n]); if (m) s.add(m); } s.add(man()); box.set(new T.Vector3(-6, 0, -6), new T.Vector3(6, 2, 6)); }
+else { let x = 0, z = 0, row = 0; const wide = num('w', 13); for (const n of names) { const p = kit.piece(n); if (!p) { console.error('no piece ' + n); continue;
+  } const g = Math.max(p.size.x, p.size.z) * 1.0 + 0.35; if (x + g > wide && x) { x = 0; z += row + 0.3; row = 0; } const m = kit.mesh(n, { far }), c = p.geo.boundingBox.getCenter(new T.Vector3());
+  m.position.set(x + g / 2 - c.x, 0, z + p.size.z / 2 + 0.2 - c.z); m.rotation.y = 0; s.add(m); box.expandByObject(m); x += g; row = Math.max(row, p.size.z + 0.3); }
+  for (const t of q.get('add')?.split(';') || []) { const [n, x, y, z, rx] = t.split(','), m = kit.mesh(n), o = s.getObjectByName(names[0]); m.position.set(o.position.x + +x, +y, o.position.z + +z);
+    m.rotation.x = +rx || 0; s.add(m); }
+  if (!q.has('noman')) { const m = man(); m.position.set(box.min.x - 0.7, 0, box.min.z + 0.8); s.add(m); box.expandByObject(m); } }
+if (q.get('m') === 'room') { for (const o of [...s.children]) if (o.isMesh && o !== ground) s.remove(o); s.remove(ground); s.add(kit.room(F[0])); box.set(new T.Vector3(-4, 0, -4), new T.Vector3(4, 4, 4));
+  if (!q.has('noman')) { const m = man(); m.scale.setScalar(1.35); m.position.set(-1.3, 0, 1.1); s.add(m); } }
+const c = box.getCenter(new T.Vector3()), R = box.getBoundingSphere(new T.Sphere()).radius, cam = new T.PerspectiveCamera(num('fov', 30), innerWidth / innerHeight, 0.1, 300), a = num('a',
+  0) * Math.PI / 180, e = num('e', 35) * Math.PI / 180, D = num('d', 1) * R / Math.sin(cam.fov * Math.PI / 360) * (innerWidth > innerHeight ? 0.72 : 1);
+cam.position.set(c.x + Math.sin(a) * Math.cos(e) * D, c.y + Math.sin(e) * D, c.z + Math.cos(a) * Math.cos(e) * D); cam.lookAt(c.x, c.y + num('up', 0), c.z);
+const sa = (num('sa', -38)) * Math.PI / 180; sun.target.position.copy(c); sun.position.set(c.x + Math.sin(sa) * R * 1.6, c.y + R * 1.9, c.z + Math.cos(sa) * R * 1.4);
+  Object.assign(sun.shadow.camera, { left: -R * 1.1, right: R * 1.1, top: R * 1.1, bottom: -R * 1.1, near: 0.1, far: R * 6 });
+  if (q.get('m') === 'scene') Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, far: 80 });
+if (q.get('m') === 'room') { cam.fov = 36; cam.updateProjectionMatrix(); cam.position.set(num('cx', 0.35), num('cy', 1.75), num('cz', 6.4)); cam.lookAt(num('cx', 0.35), 1.62, 0); r.toneMapping = T.NoToneMapping; }
+s.updateMatrixWorld(true); r.render(s, cam); window.info = [r.info.render.calls, r.info.render.triangles]; window.done = 1;
+</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>paper</title>
+    <link rel="stylesheet" href="../css/game.css" />
+    <link rel="stylesheet" href="../css/school.css" />
+    <link rel="stylesheet" href="../css/teacher.css" />
+    <link rel="stylesheet" href="../css/paper.css" />
+    <style>
+      html,
+      body {
+        height: auto;
+        overflow: visible;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="host"></div>
+    <script type="module">
+      // Pages for test/paper.py. ?week=2-13&seed=1   ?sheet=ruler&g=2   ?ideas=2
+      const q = new URLSearchParams(location.search),
+        host = document.getElementById('host');
+      await document.fonts.load("20px 'Lilita One'");
+      window.P = await import('../js/school/paper_pages.js');
+      if (q.get('week')) window.pages = await P.weekPages(q.get('week'), { host, seed: +(q.get('seed') || 1), name: q.get('name') || '' });
+      if (q.get('sheet')) {
+        const S = await import('../js/school/paper_sheets.js');
+        for (const id of q.get('sheet').split(',')) for (const el of S.sheetPages(id, { g: +(q.get('g') || 2), name: '' })) host.append(el);
+        (await import('../js/school/paper_art.js')).fitPictures(host);
+      }
+      // every Big Idea box of a grade, two next to each other: ?ideas=2&from=1&to=18
+      if (q.get('ideas')) {
+        const plan = await import('../js/school/plan.js');
+        await plan.load(+q.get('ideas'));
+        const some = plan.weeks(+q.get('ideas')).filter((w) => w.week >= +(q.get('from') || 1) && w.week <= +(q.get('to') || 36));
+        host.innerHTML = `<div style="display:grid;grid-template-columns:7.1in 7.1in;gap:0.12in;padding:0.1in">${some
+          .map(
+            (w) =>
+              `<section class="pp g${w.grade}" style="width:7.1in;height:auto;min-height:0;padding:0;border:0"><small>${w.id} ${w.title}</small>${P.ideaBox(w)}</section>`,
+          )
+          .join('')}</div>`;
+        (await import('../js/school/paper_art.js')).fitPictures(host);
+      }
+      window.done = true;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>open paper</title>
+    <link rel="stylesheet" href="../css/game.css" />
+    <link rel="stylesheet" href="../css/school.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <p id="other">The game is behind this.</p>
+    <script type="module">
+      // The real preview for test/paper.py, as the game opens it. ?week=2-13&show=d1
+      const q = new URLSearchParams(location.search),
+        M = await import('../js/school/paper.js');
+      const S = {
+        at: '2-13',
+        log: [
+          [1, '2-08', '', '8 + 5 = ?', '12', '13'],
+          [1, '2-08', '', '7 + 6 = ?', '12', '13'],
+          [2, '2-08', '', '8 + 5 = ?', '14', '13'],
+        ],
+        wk: {},
+      };
+      M.openPaper(q.get('week') || 2, {
+        S,
+        name: 'Kid',
+        show: q.get('show') || undefined,
+        ready: (st) => {
+          window.st = st;
+          window.done = true;
+        },
+        onClose: () => {
+          window.closed2 = true;
+        },
+      }).catch((e) => {
+        window.done = true;
+        window.err = String(e.stack || e);
+      });
+    </script>
+  </body>
+</html>

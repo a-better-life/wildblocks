@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>problems</title>
+<link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/school.css">
+<style>
+html, body { height: auto; overflow: visible }
+body { background: #fffaf0; touch-action: auto }
+.g { display: grid; gap: 8px; padding: 8px; grid-template-columns: repeat(var(--n, 2), 1fr) }
+.p { border: 2px solid #e4dac2; border-radius: 12px; padding: 6px; font: 700 15px Nunito, sans-serif }
+.p h4 { margin: 0 0 4px; font: 700 19px/1.25 Nunito, sans-serif }
+.p small { font: 11px monospace; color: #999 }
+.r { display: flex; gap: 6px }
+.c { flex: 1; height: var(--h, 190px); min-width: 0; border: 1px dashed #e4dac2; border-radius: 10px }
+.c + .c { background: #f6f3ea }
+</style>
+</head>
+<body><div class="g"></div>
+<script type="module">
+// Problems as a child sees them: the words, the picture, and the last worked step next to it.
+// ?list=[["maker",{args},seed?],...]&seed=1&n=2&h=190, and &live=1 lets things move
+import { board, mathHtml } from '../js/school/boards.js';
+import { make } from '../js/school/gen.js';
+import { rng } from '../js/math.js';
+
+const q = new URLSearchParams(location.search), grid = document.querySelector('.g');
+grid.style.setProperty('--n', q.get('n') || 2);
+grid.style.setProperty('--h', (q.get('h') || 190) + 'px');
+await document.fonts.load("40px 'Lilita One'");
+
+function picture(row, b) {
+  const c = document.createElement('div');
+  c.className = 'c';
+  row.append(c);
+  board(c, b, { still: !q.has('live'), quiet: true });
+}
+
+function show([name, args = {}, seed], i) {
+  const e = document.createElement('div');
+  e.className = 'p';
+  grid.append(e);
+  try {
+    const p = make(name, args, rng((seed ?? +(q.get('seed') || 1)) * 101 + i));
+    e.innerHTML = `<small>${name} ${JSON.stringify(args)} ${p.mode}</small><h4>${mathHtml(p.ask)}</h4><div class="r"></div>
+      <div>${mathHtml(p.steps.at(-1).say)} <small>${JSON.stringify(p.ans).slice(0, 90)}</small></div>`;
+    const row = e.querySelector('.r');
+    if (p.b) picture(row, p.b);
+    else p.opts?.forEach((o) => o.b && picture(row, o.b));
+    p.steps.slice(p.b ? -1 : -2).forEach((s) => s.b && picture(row, s.b));
+  } catch (err) { e.textContent = `${name} ${JSON.stringify(args)}: ${err.message}`; }
+}
+
+JSON.parse(q.get('list')).forEach(show);
+window.done = true;
+</script>
+</body>
+</html>

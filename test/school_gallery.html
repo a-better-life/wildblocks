@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>boards</title><link rel="stylesheet" href="../css/game.css"><link rel="stylesheet" href="../css/school.css">
+<style>html,body{height:auto;overflow:visible}body{background:#fffaf0;touch-action:auto}.g{display:grid;gap:10px;padding:10px;grid-template-columns:repeat(var(--n,3),1fr)}.c{height:var(--h,300px);background:#fffaf0;border:2px solid #e4dac2;border-radius:14px;padding:8px;position:relative}.c b{position:absolute;left:6px;top:2px;font:12px monospace;color:#999;z-index:2}</style></head><body><div class="g"></div>
+<script type="module">
+import { board, kinds } from '../js/school/boards.js'; const q = new URLSearchParams(location.search), g = document.querySelector('.g'); g.style.setProperty('--n', q.get('n') || 3); g.style.setProperty('--h', (q.get('h') || 300) + 'px'); await document.fonts.load("40px 'Lilita One'");
+const list = q.get('specs') ? JSON.parse(q.get('specs')) : (q.get('k') || Object.keys(kinds).join()).split(',').flatMap(k => [kinds[k].ex, ...(kinds[k].exs || []), kinds[k].exh].filter(Boolean)); window.B = list.map(s => { const c = document.createElement('div'); c.className = 'c'; c.innerHTML = `<b>${s.k}${s.hands ? ' (hands)' : ''}</b>`; g.append(c); return board(c, s, { still: !q.has('move') }); }); window.done = true;
+</script></body></html>

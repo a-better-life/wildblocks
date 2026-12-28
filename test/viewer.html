@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><style>@font-face{font-family:'Lilita One';src:url(../fonts/lilita-one-latin-400-normal.woff2)}body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style></head><body><canvas id=c></canvas><script type=module>
+import {T,View,label,U,numberCube,Particles} from '../js/gfx.js'; import * as M from '../js/models.js'; import {buildStage,lightWorld,WORLDS,planStage,foeCol} from '../js/world.js'; import {rng} from '../js/math.js';
+await document.fonts.load("40px 'Lilita One'");
+const q=new URLSearchParams(location.search), w=+q.get('w')||0; const view=new View(document.getElementById('c')); const scene=new T.Scene();
+const L=lightWorld(scene,WORLDS[w],view);
+let look=new T.Vector3(0,0,0);
+if(q.get('m')==='stage'){ const pl=planStage(w,+q.get('i')||2,rng(5)); const S=buildStage(scene,w,pl.rooms,pl.gaps,42+w); window.S=S; const R=S.R[+q.get('r')||1]; look.set(R.cx,R.y,R.cz+2); U.uDrain.value=+(q.get('drain')||0); U.uSplat.value[0].set(R.cx-3,R.cz+3,6,1);
+ const h=M.makeHero({hat:'cap'}); h.position.set(R.cx,R.y,R.cz+3); scene.add(h); M.animHero(h,{speed:1,phase:1},0,1);
+ const g=M.makeGulper({col:foeCol(w),horn:WORLDS[w].horn}); g.position.set(R.cx+3,R.y,R.cz-2); g.rotation.y=-.5; scene.add(g); for(let i=0;i<20;i++)M.animGulper(g,1,{open:.5}); const l=label('8 + 5',1.1); l.position.set(R.cx+3,R.y+2.9,R.cz-2); scene.add(l);
+ const b=M.makeBlockhead(14,{col:foeCol(w+1)}); b.position.set(R.cx-3.4,R.y,R.cz-2.4); b.rotation.y=.4; scene.add(b); const l2=label('14 − 6',1.1); l2.position.set(R.cx-3.4,R.y+3,R.cz-2.4); scene.add(l2);
+ const c=M.makeCritter(WORLDS[w].critters[0]); c.position.set(R.cx+1.5,R.y,R.cz+4); scene.add(c); const d=M.makeDot(); d.position.set(R.cx-1.1,R.y+1.9,R.cz+3); scene.add(d); const nc=numberCube(13); nc.position.set(R.cx+1.4,R.y+1.8,R.cz+.8); nc.rotation.set(.3,.5,0); scene.add(nc);
+ const ch=M.makeChest(); ch.position.set(R.cx-5,R.y,R.cz+2); scene.add(ch);
+} else { // lineup
+ const pl={rooms:[{type:'start',r:12,flat:1}],gaps:[]}; const S=buildStage(scene,w,pl.rooms,pl.gaps,9,{noFar:1,keep:()=>1}); let i=0; const ids=Object.keys(M.PETS); 
+ if(q.get('m')==='pets') for(const id of ids){ const c=M.makeCritter(id); c.position.set((i%7-3)*1.7,0,Math.floor(i/7)*2.2-3); scene.add(c); i++; }
+ if(q.get('m')==='foes'){ [M.makeGulper({}),M.makeGulper({col:foeCol(1),horn:1,eyes:1}),M.makeGulper({col:foeCol(2),horn:2,eyes:3}),M.makeGulper({col:foeCol(3),horn:3}),M.makeGulper({col:foeCol(4),horn:4})].forEach((g,k)=>{g.position.set((k-2)*2.3,0,-2.6);scene.add(g);for(let i=0;i<20;i++)M.animGulper(g,1+k,{open:k%2?.6:0});}); const b=M.makeBlockhead(13);b.position.set(-3.6,0,1);scene.add(b);const b2=M.makeBlockhead(48,{col:foeCol(0)});b2.position.set(-.4,0,1);scene.add(b2);const wm=M.makeWorm({});wm.position.set(1.6,0,3.2);scene.add(wm); }
+ if(q.get('m')==='hats'){ for(const id of Object.keys(M.HATS)){ const h=M.makeHero({hat:id,skin:M.SKINS[i%6],hair:M.HAIRS[i%7],shirt:M.SHIRTS[i%7],long:i%3==1}); h.position.set((i%7-3)*1.7,0,Math.floor(i/7)*2.6-2); scene.add(h); i++; } }
+ look.set(0,.3,0);
+}
+const k=+(q.get('k')||1); view.cam.position.set(look.x,look.y+10.4*k,look.z+13.4*k); view.cam.lookAt(look.x,look.y+.4,look.z-1.2); L.follow(look); L.sky.position.copy(view.cam.position); U.uTime.value=2; view.render(scene); view.render(scene); window.done=1; window.info=view.r.info.render;
+</script></body></html>
