@@ -1,5 +1,7 @@
 # Wildblocks
 
+**[Play it now](https://a-better-life.github.io/wildblocks/)** (free, nothing to install)
+
 A 3D math adventure game for kids, about kindergarten to 5th grade. A dad made it for his 7-year-old with the help of AI.
 
 Kids run, jump and bonk through block islands, and math is how they win. The game finds a child's level and moves up or down with them. It also has a full school part: 216 weeks of short lessons with printable pages.
